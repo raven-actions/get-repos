@@ -53,47 +53,59 @@ export default async ({ github, core }) => {
     core.info(`Format: ${inputFormat}`)
     core.info(`Delimiter: ${inputDelimiter === `\n` ? '\\n' : inputDelimiter}`)
 
-    // construct search query
-    let searchQuery = `user:${inputOwner}`
-    if (topics.length > 0) {
-      searchQuery += ` ${topics.join(` ${inputOperator} `)} in:topics`
+    // construct search queries
+    // GitHub search allows max 5 boolean operators per query: AND uses implicit whitespace, OR is batched
+    // https://docs.github.com/en/rest/search/search#limitations-on-query-length
+    const searchQueries = []
+    if (topics.length === 0) {
+      searchQueries.push(`user:${inputOwner}`)
+    } else if (inputOperator === 'AND') {
+      searchQueries.push(`user:${inputOwner} ${topics.join(' ')} in:topics`)
+    } else {
+      const maxTopicsPerQuery = 6
+      for (let i = 0; i < topics.length; i += maxTopicsPerQuery) {
+        searchQueries.push(`user:${inputOwner} ${topics.slice(i, i + maxTopicsPerQuery).join(' OR ')} in:topics`)
+      }
     }
-    core.info(`Search query: ${searchQuery}`)
 
-    // check total count
-    const checkTotalCount = await github.rest.search.repos({
-      q: searchQuery,
-      per_page: 1,
-      page: 1
-    })
-    const totalCount = checkTotalCount.data.total_count
-    core.info(`Found repo(s): ${totalCount}`)
+    // get repos (deduplicated across queries)
+    const totalCountAPILimit = 1000
+    const foundRepos = new Map()
+    for (const searchQuery of searchQueries) {
+      core.info(`Search query: ${searchQuery}`)
+
+      // check gh api limit
+      const checkTotalCount = await github.rest.search.repos({
+        q: searchQuery,
+        per_page: 1,
+        page: 1
+      })
+      if (checkTotalCount.data.total_count > totalCountAPILimit) {
+        throw new Error(
+          `Found more than ${totalCountAPILimit} repos. Please adjust the filter. ${totalCountAPILimit} repos is a hard limit for GitHub API query return!`
+        )
+      }
+
+      const items = await github.paginate(github.rest.search.repos, {
+        q: searchQuery,
+        per_page: 100
+      })
+      for (const item of items) {
+        foundRepos.set(item.full_name, item)
+      }
+    }
+    core.info(`Found repo(s): ${foundRepos.size}`)
 
     // check matrix limit
     const totalCountMatrixLimit = 256
-    if (inputFormat === 'json' && inputMatrixUse && totalCount > totalCountMatrixLimit) {
+    if (inputFormat === 'json' && inputMatrixUse && foundRepos.size > totalCountMatrixLimit) {
       throw new Error(
         `Found more than ${totalCountMatrixLimit} repos. Please adjust the filter. ${totalCountMatrixLimit} repos is a hard limit for matrix job! docs: https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/running-variations-of-jobs-in-a-workflow`
       )
     }
 
-    // check gh api limit
-    const totalCountAPILimit = 1000
-    if (totalCount > totalCountAPILimit) {
-      throw new Error(
-        `Found more than ${totalCountAPILimit} repos. Please adjust the filter. ${totalCountAPILimit} repos is a hard limit for GitHub API query return!`
-      )
-    }
-
-    // get repos
-    const getRepos = await github.paginate(github.rest.search.repos, {
-      q: searchQuery,
-      per_page: 100,
-      order: 'desc'
-    })
-
     // construct output
-    const repos = getRepos.map((element) => ({
+    const repos = [...foundRepos.values()].map((element) => ({
       owner: element.owner.login,
       name: element.name,
       full_name: element.full_name,
