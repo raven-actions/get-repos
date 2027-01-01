@@ -93,37 +93,23 @@ export default async ({ github, core }) => {
     })
 
     // construct output
-    let repos = []
-    if (totalCount) {
-      getRepos.map((element) => {
-        const repo = {
-          owner: element.owner.login,
-          name: element.name,
-          full_name: element.full_name,
-          private: element.private,
-          html_url: element.html_url,
-          fork: element.fork,
-          archived: element.archived,
-          disabled: element.disabled,
-          is_template: element.is_template,
-          visibility: element.visibility,
-          default_branch: element.default_branch
-        }
-        repos.push(repo)
-      })
-    }
-
-    // format output
-    if (inputFormat === 'flat') {
-      repos = repos.map((element) => {
-        return element.full_name
-      })
-      repos = repos.join(inputDelimiter)
-    }
+    const repos = getRepos.map((element) => ({
+      owner: element.owner.login,
+      name: element.name,
+      full_name: element.full_name,
+      private: element.private,
+      html_url: element.html_url,
+      fork: element.fork,
+      archived: element.archived,
+      disabled: element.disabled,
+      is_template: element.is_template,
+      visibility: element.visibility,
+      default_branch: element.default_branch
+    }))
 
     // set outputs
-    core.setOutput('count', totalCount)
-    core.setOutput('repos', repos)
+    core.setOutput('count', repos.length)
+    core.setOutput('repos', inputFormat === 'flat' ? repos.map((element) => element.full_name).join(inputDelimiter) : repos)
     core.setOutput('format', inputFormat)
   } catch (error) {
     core.setFailed(error.message)

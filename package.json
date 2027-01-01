@@ -1,7 +1,13 @@
 {
+  "name": "get-repos",
+  "private": true,
   "type": "module",
-  "main": "composite",
+  "exports": "./index.mjs",
   "files": [
     "index.mjs"
-  ]
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.31.0"
 }
