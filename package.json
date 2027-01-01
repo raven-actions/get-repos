@@ -1,6 +1,6 @@
 {
   "main": "composite",
   "files": [
-    "index.cjs"
+    "index.mjs"
   ]
 }
