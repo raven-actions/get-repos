@@ -26,15 +26,12 @@ ENABLE_LINTERS:
   - MARKDOWN_MARKDOWNLINT
   - MARKDOWN_MARKDOWN_TABLE_FORMATTER
 
-  # Python
-  - PYTHON_RUFF
-
   # General
   - YAML_YAMLLINT
   - EDITORCONFIG_EDITORCONFIG_CHECKER
 
   # Security
-  - REPOSITORY_GITLEAKS
+  - REPOSITORY_BETTERLEAKS
 
   # Spell
   - SPELL_CSPELL
@@ -60,9 +57,12 @@ EXCLUDED_DIRECTORIES:
 ACTION_ACTIONLINT_CONFIG_FILE: .github/linters/actionlint.yml
 MARKDOWN_MARKDOWNLINT_CONFIG_FILE: .github/linters/.markdownlint.yml
 YAML_YAMLLINT_CONFIG_FILE: .github/linters/.yamllint.yml
-REPOSITORY_GITLEAKS_CONFIG_FILE: .github/linters/.gitleaks.toml
+REPOSITORY_BETTERLEAKS_CONFIG_FILE: .github/linters/.gitleaks.toml
 SPELL_CSPELL_CONFIG_FILE: .github/linters/.cspell.yml
 SPELL_CSPELL_FILE_EXTENSIONS: [".md"]
 SPELL_LYCHEE_CONFIG_FILE: .github/linters/.lychee.toml
+JAVASCRIPT_DEFAULT_STYLE: prettier
 JAVASCRIPT_PRETTIER_CONFIG_FILE: .github/linters/.prettierrc.yml
+JAVASCRIPT_PRETTIER_FILE_EXTENSIONS: [".js", ".mjs", ".cjs"]
+TYPESCRIPT_DEFAULT_STYLE: prettier
 TYPESCRIPT_PRETTIER_CONFIG_FILE: .github/linters/.prettierrc.yml
