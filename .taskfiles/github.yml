@@ -13,12 +13,12 @@ tasks:
     cmds:
       - task: internal:install:winget
         vars:
-          APP: rhysd.actionlint
+          APP: kjanat.actionlint
       - task: internal:install:brew
         vars:
-          APP: actionlint
+          APP: --cask kjanat/tap/actionlint
       - cmd: |
-          curl --proto '=https' --tlsv1.2 -sSf  https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash | sudo bash -s -- latest /usr/local/bin
+          npm install --global @kjanat/actionlint
         platforms: [linux]
 
   # * Install ACT

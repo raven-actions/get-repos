@@ -19,9 +19,6 @@ MARKDOWN_SUMMARY_REPORTER: true
 APPLY_FIXES: all
 
 ENABLE_LINTERS:
-  # GitHub
-  - ACTION_ACTIONLINT
-
   # Markdown
   - MARKDOWN_MARKDOWNLINT
   - MARKDOWN_MARKDOWN_TABLE_FORMATTER
@@ -54,7 +51,6 @@ EXCLUDED_DIRECTORIES:
   - dist
   - megalinter-reports
 
-ACTION_ACTIONLINT_CONFIG_FILE: .github/linters/actionlint.yml
 MARKDOWN_MARKDOWNLINT_CONFIG_FILE: .github/linters/.markdownlint.yml
 YAML_YAMLLINT_CONFIG_FILE: .github/linters/.yamllint.yml
 REPOSITORY_BETTERLEAKS_CONFIG_FILE: .github/linters/.gitleaks.toml
