@@ -18,5 +18,5 @@ config-variables: null
 paths:
   .github/workflows/**/*.{yml,yaml}:
     ignore:
-      - 'file "dist/index.js" does not exist'
+      - 'file "dist[\\/]+index\.m?js" does not exist'
       - 'property ".+" is not defined in object type'
